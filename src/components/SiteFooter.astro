@@ -1,0 +1,105 @@
+---
+// Site footer — teal band with a contact call-to-action on the left,
+// social links on the right, and a copyright line under a hairline.
+// TODO(Connor): replace the '#' social hrefs with real URLs.
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="site-footer__grid">
+      <div class="site-footer__cta">
+        <h2 class="site-footer__heading">How can I help?</h2>
+        <p class="site-footer__text">
+          Please feel free to get in touch about any future projects or
+          inquiries <a class="site-footer__email" href="mailto:hello@connorjamesd.com">hello@connorjamesd.com</a>
+        </p>
+      </div>
+
+      <nav class="site-footer__social" aria-label="Social links">
+        <ul class="site-footer__links" role="list">
+          <li class="site-footer__link-item">
+            <a class="site-footer__link" href="#">LinkedIn</a>
+          </li>
+          <li class="site-footer__link-item">
+            <a class="site-footer__link" href="#">Instagram</a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+
+    <p class="site-footer__copyright">
+      © {new Date().getFullYear()} All rights reserved
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-block-start: var(--space-3xl);
+    padding-block: var(--space-2xl) var(--space-l);
+    background: var(--c-surface);
+  }
+
+  .site-footer__grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: var(--space-2xl);
+  }
+
+  .site-footer__heading {
+    font-size: var(--fs-title);
+    font-weight: var(--fw-black);
+    line-height: var(--lh-tight);
+  }
+
+  .site-footer__text {
+    margin-block-start: var(--space-m);
+    max-width: 40ch;
+    color: var(--c-ink-soft);
+  }
+
+  .site-footer__email {
+    font-style: italic;
+    font-weight: var(--fw-bold);
+    color: var(--c-ink);
+    text-decoration: none;
+  }
+
+  .site-footer__email:hover {
+    color: var(--c-accent);
+  }
+
+  /* Social links each carry a full-width hairline underneath,
+     matching the reference design */
+  .site-footer__link-item {
+    border-block-end: 1px solid var(--c-line);
+  }
+
+  .site-footer__link {
+    display: block;
+    padding-block: var(--space-2xs);
+    font-size: 1.25rem;
+    font-weight: var(--fw-bold);
+    text-decoration: none;
+  }
+
+  .site-footer__link:hover {
+    color: var(--c-accent);
+  }
+
+  .site-footer__copyright {
+    margin-block-start: var(--space-2xl);
+    padding-block-start: var(--space-m);
+    border-block-start: 1px solid var(--c-line);
+    font-size: var(--fs-small);
+    color: var(--c-ink-soft);
+  }
+
+  /* Stack the two footer columns on narrow screens */
+  @media (max-width: 45rem) {
+    .site-footer__grid {
+      grid-template-columns: 1fr;
+      gap: var(--space-xl);
+    }
+  }
+</style>

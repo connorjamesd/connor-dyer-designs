@@ -1,17 +1,10 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HomeHero from '../components/home/HomeHero.astro';
+import LogoCarousel from '../components/home/LogoCarousel.astro';
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<link rel="stylesheet" href="https://use.typekit.net/xqv6hjx.css">
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Connor Dyer Designs</h1>
-	</body>
-</html>
+<BaseLayout title="Connor James Dyer — Design that takes people places">
+  <HomeHero />
+  <LogoCarousel />
+</BaseLayout>

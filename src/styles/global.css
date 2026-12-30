@@ -1,0 +1,158 @@
+/* ============================================================
+   Design tokens
+   Colours sampled from the reference designs. One font family —
+   Guyot Press 3 (Adobe Fonts) — in 400/700/800, roman + italic.
+   ============================================================ */
+:root {
+  /* Colour */
+  --c-bg:          #001B29;                /* deep navy — page background */
+  --c-surface:     #003037;                /* dark teal — footer band */
+  --c-ink:         #FFEBDD;                /* warm cream — headings + primary text */
+  --c-ink-soft:    #D8BEA9;                /* sand — secondary/de-emphasised text */
+  --c-accent:      #52AEAD;                /* teal — italic accents, active nav, labels */
+  --c-accent-deep: #3F827F;                /* deeper teal — filled buttons */
+  --c-on-accent:   #001B29;                /* navy text on teal fills (contrast) */
+  --c-line:        rgb(255 235 221 / .4);  /* hairlines + dotted rules */
+
+  /* Type */
+  --font:      "guyot-press-3", Georgia, "Times New Roman", serif;
+  --fs-hero:   clamp(2.5rem, 1.6rem + 4.5vw, 4.5rem);    /* homepage h1 */
+  --fs-title:  clamp(2.5rem, 1.6rem + 4vw, 4.75rem);     /* case study + footer headings */
+  --fs-h2:     clamp(1.5rem, 1.2rem + 1.4vw, 2rem);      /* card + next-project titles */
+  --fs-lede:   clamp(1.375rem, 1.1rem + 1.2vw, 1.875rem);/* italic statement paragraphs */
+  --fs-body:   1.125rem;
+  --fs-small:  1rem;
+  --fs-label:  .875rem;                                /* small-caps labels e.g. "REACH OUT" */
+  --lh-tight:  1.08;
+  --lh-snug:   1.25;
+  --lh-body:   1.55;
+  --ls-label:  .35em;                                  /* wide tracking on spaced labels */
+  --fw-reg:    400;
+  --fw-bold:   700;
+  --fw-black:  800;
+
+  /* Space + layout */
+  --space-3xs: .25rem;
+  --space-2xs: .5rem;
+  --space-xs:  .75rem;
+  --space-s:   1rem;
+  --space-m:   1.5rem;
+  --space-l:   2.5rem;
+  --space-xl:  4rem;
+  --space-2xl: 6rem;
+  --space-3xl: 8rem;
+  --container:       1600px;  /* wide content column */
+  --container-prose: 62ch;    /* narrow reading column inside case studies */
+  --gutter:          clamp(1.25rem, 4vw, 3rem);
+}
+
+/* ============================================================
+   Reset + base elements
+   ============================================================ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+body {
+  background: var(--c-bg);
+  color: var(--c-ink);
+  font-family: var(--font);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+picture,
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .2em;
+}
+
+ul[role='list'],
+ol[role='list'] {
+  list-style: none;
+  padding: 0;
+}
+
+/* Cream on teal rather than the default blue, so selections
+   still read as part of the palette */
+::selection {
+  background: var(--c-accent);
+  color: var(--c-on-accent);
+}
+
+/* Focus ring in the accent teal — visible on both navy and cream */
+:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 3px;
+}
+
+/* ============================================================
+   Utilities
+   ============================================================ */
+
+/* Centres content in the ~1200px column with fluid side gutters */
+.container {
+  width: min(var(--container), 100% - (var(--gutter) * 2));
+  margin-inline: auto;
+}
+
+/* For content that should sit in the narrower reading column */
+.container--prose {
+  width: min(var(--container-prose), 100% - (var(--gutter) * 2));
+  margin-inline: auto;
+}
+
+/* Hides content visually but keeps it available to screen readers */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Skip link — hidden until tabbed to, then sits over the header */
+.skip-link {
+  position: absolute;
+  inset-block-start: var(--space-s);
+  inset-inline-start: var(--space-s);
+  z-index: 100;
+  padding: var(--space-2xs) var(--space-s);
+  background: var(--c-accent);
+  color: var(--c-on-accent);
+  font-weight: var(--fw-bold);
+  translate: 0 -200%;
+  transition: translate .2s ease;
+}
+
+.skip-link:focus-visible {
+  translate: 0;
+}
+
+/* Small-caps tracked-out label style used for
+   "REACH OUT", "STAY IN TOUCH", "I HELP WITH", "2024" */
+.label {
+  font-size: var(--fs-label);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+}

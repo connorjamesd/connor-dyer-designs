@@ -1,0 +1,143 @@
+---
+// Logo carousel — an infinite conveyor of client logos, CSS-only
+// (no JavaScript). Each logo is absolutely positioned and shares one
+// keyframe animation; a per-logo --position delay spaces them out.
+//
+// Accessibility notes:
+// - Animation pauses on hover and keyboard focus.
+// - prefers-reduced-motion swaps the moving conveyor for a static,
+//   wrapping row of logos.
+// TODO(Connor): confirm alt names for TS_USA, STTFS and Cali logos,
+// and reorder the list if you'd like a different sequence.
+
+// Pulls every *-logo.* file out of assets/home and gives us its URL
+const logoFiles = import.meta.glob('../../assets/home/*-logo.*', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+
+// The order they travel in — change this list to reorder
+const logos = [
+  { file: 'HP-logo.svg',        alt: 'Harry Potter and The Cursed Child' },
+  { file: 'TVFTS-logo.png',     alt: 'The View From The Shard' },
+  { file: 'ABBA-logo.png',      alt: 'ABBA Voyage' },
+  { file: '59-logo.svg',        alt: '59 Productions' },
+  { file: 'Dreamland-logo.svg', alt: 'Dreamland' },
+  { file: 'IOC-logo.svg',       alt: 'The Olympic Channel' },
+  { file: 'LSEG-logo.svg',      alt: 'London Stock Exchange Group' },
+  { file: 'Sitecore-logo.svg',  alt: 'Sitecore' },
+  { file: 'TS_USA-logo.svg',    alt: 'Travel South USA' },
+  { file: 'STTFS-logo.png',     alt: 'Stranger Things: The First Shadow' },
+  { file: 'Cali-logo.svg',      alt: 'California' },
+].map((logo) => ({
+  ...logo,
+  src: logoFiles[`../../assets/home/${logo.file}`] as string,
+}));
+---
+
+<div
+  class="logo-carousel"
+  tabindex="0"
+  role="region"
+  aria-label="Brands Connor has worked with"
+  style={`--quantity: ${logos.length}`}
+>
+  <ul class="logo-carousel__track" role="list">
+    {
+      logos.map((logo, index) => (
+        <li class="logo-carousel__item" style={`--position: ${index + 1}`}>
+          <img class="logo-carousel__img" src={logo.src} alt={logo.alt} />
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .logo-carousel {
+    /* Size of each logo "slot" — the slot width also controls the gap
+       between logos, so smaller width = tighter spacing */
+    --width:   clamp(9rem, 22vw, 14rem);
+    --height:  clamp(4.5rem, 10vw, 7.5rem);
+    /* ~4 seconds per logo keeps the pace constant however many are added */
+    --duration: calc(var(--quantity) * 4s);
+
+    /* Breathing room so the row doesn't sit tight against the hero */
+    padding-block: var(--space-l) var(--space-xl);
+    overflow: hidden;
+    /* Fades logos in/out at the screen edges */
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 10% 90%,
+      transparent
+    );
+  }
+
+  .logo-carousel__track {
+    display: flex;
+    position: relative;
+    height: var(--height);
+    min-width: calc(var(--width) * var(--quantity));
+  }
+
+  /* Each item starts off-screen right (left: 100%) and slides left.
+     --position staggers the delay so they sit evenly spaced. */
+  .logo-carousel__item {
+    position: absolute;
+    left: 100%;
+    width: var(--width);
+    height: var(--height);
+    animation: logo-slide var(--duration) linear infinite;
+    animation-delay: calc(
+      (var(--duration) / var(--quantity)) * (var(--position) - 1) -
+        var(--duration)
+    );
+  }
+
+  .logo-carousel__img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  /* Pause the conveyor on hover or keyboard focus */
+  .logo-carousel:hover .logo-carousel__item,
+  .logo-carousel:focus-visible .logo-carousel__item {
+    animation-play-state: paused;
+  }
+
+  @keyframes logo-slide {
+    from {
+      left: 100%;
+    }
+    to {
+      left: calc(var(--width) * -1);
+    }
+  }
+
+  /* Reduced motion: no conveyor — just a static, wrapping row */
+  @media (prefers-reduced-motion: reduce) {
+    .logo-carousel {
+      height: auto;
+      overflow: visible;
+      mask-image: none;
+    }
+
+    .logo-carousel__track {
+      min-width: 0;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-m) var(--space-l);
+      height: auto;
+    }
+
+    .logo-carousel__item {
+      position: static;
+      width: var(--width);
+      height: var(--height);
+      animation: none;
+    }
+  }
+</style>

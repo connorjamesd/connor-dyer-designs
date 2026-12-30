@@ -1,0 +1,63 @@
+---
+// Homepage hero — large two-part heading on the left ("Design that" in
+// cream, "takes people places" in italic teal), with Connor's intro
+// paragraph in a narrower column to the right.
+---
+
+<section class="home-hero" aria-labelledby="home-hero-title">
+  <div class="home-hero__inner container">
+    <h1 class="home-hero__title" id="home-hero-title">
+      Design that <em class="home-hero__accent">takes people places</em>
+    </h1>
+    <p class="home-hero__intro">
+      I'm Connor, I design and build experiences that both inspire and
+      enable visitors to get out explore the world around them.
+    </p>
+  </div>
+</section>
+
+<style>
+  .home-hero {
+    padding-block: var(--space-l) var(--space-xl);
+  }
+
+  .home-hero__inner {
+    display: grid;
+    grid-template-columns: 5fr 4fr;
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+
+  .home-hero__title {
+    max-width: 16ch;
+    font-size: var(--fs-hero);
+    font-weight: var(--fw-black);
+    line-height: var(--lh-tight);
+  }
+
+  /* The teal tail of the headline — roman, not italic */
+  .home-hero__accent {
+    font-style: normal;
+    color: var(--c-accent);
+  }
+
+  .home-hero__intro {
+    max-width: 34ch;
+    font-size: var(--fs-lede);
+    font-weight: var(--fw-bold);
+    line-height: var(--lh-snug);
+    color: var(--c-ink-soft);
+  }
+
+  /* Single column on narrow screens — heading goes full width, intro below */
+  @media (max-width: 50rem) {
+    .home-hero__inner {
+      grid-template-columns: 1fr;
+      gap: var(--space-m);
+    }
+
+    .home-hero__title {
+      max-width: none;
+    }
+  }
+</style>
