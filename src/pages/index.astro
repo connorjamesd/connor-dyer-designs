@@ -2,9 +2,13 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HomeHero from '../components/home/HomeHero.astro';
 import LogoCarousel from '../components/home/LogoCarousel.astro';
+import WorkGrid from '../components/home/WorkGrid.astro';
+import AboutSection from '../components/home/AboutSection.astro';
 ---
 
 <BaseLayout title="Connor James Dyer — Design that takes people places">
   <HomeHero />
   <LogoCarousel />
+  <WorkGrid group="top" />
+  <AboutSection />
 </BaseLayout>

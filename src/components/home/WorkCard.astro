@@ -1,0 +1,115 @@
+---
+// A single work card on the homepage — cover image in a rounded frame,
+// title + subtitle caption below. The whole card acts as a link to the
+// case study: the <a> on the title is "stretched" over the card with
+// ::after, so the markup stays valid and keyboard focus lands on the
+// title link (which outlines the whole card).
+// Hover = the image scales 1.05 inside its fixed frame, which clips
+// the overflow and keeps the corner radius constant.
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  entry: CollectionEntry<'work'>;
+}
+
+const { entry } = Astro.props;
+const { title, subtitle, cover, coverAlt, span } = entry.data;
+---
+
+<figure class={`work-card work-card--${span}`}>
+  <div class="work-card__frame">
+    <Image
+      class="work-card__image"
+      src={cover}
+      alt={coverAlt}
+      widths={[480, 768, 1024, 1600, 2400]}
+      sizes="(width >= 45rem) 60vw, 100vw"
+    />
+  </div>
+  <figcaption class="work-card__caption">
+    <a class="work-card__title" href={`/work/${entry.id}/`}>{title}</a>
+    <span class="work-card__subtitle">{subtitle}</span>
+  </figcaption>
+</figure>
+
+<style>
+  .work-card {
+    position: relative; /* anchors the stretched link below */
+  }
+
+  /* The fixed window the image sits in — clips the hover scale
+     and holds the corner radius so it never changes shape */
+  .work-card__frame {
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .work-card__image {
+    width: 100%;
+    height: auto;
+    transition: transform 0.3s ease;
+  }
+
+  /* Card hover: image grows inside its frame, text stays put */
+  .work-card:hover .work-card__image {
+    transform: scale(1.05);
+  }
+
+  .work-card__caption {
+    margin-block-start: var(--space-s);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .work-card__title {
+    font-size: var(--fs-h2);
+    font-weight: var(--fw-bold);
+    line-height: var(--lh-snug);
+    color: var(--c-ink);
+    text-decoration: none;
+  }
+
+  /* Invisible overlay making the whole card clickable */
+  .work-card__title::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Keyboard focus rings the whole card rather than just the text */
+  .work-card__title:focus-visible {
+    outline: none;
+  }
+
+  .work-card__title:focus-visible::after {
+    outline: 2px solid var(--c-accent);
+    outline-offset: 3px;
+  }
+
+  .work-card__subtitle {
+    font-size: var(--fs-body);
+    color: var(--c-ink-soft);
+  }
+
+  /* No zoom for people who prefer reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    .work-card:hover .work-card__image {
+      transform: none;
+    }
+  }
+
+  /* Small screens: square crops of the flat exports.
+     If the crops look off, mobile-specific imagery can
+     be swapped in later. */
+  @media (width < 45rem) {
+    .work-card__frame {
+      aspect-ratio: 4/3;
+    }
+
+    .work-card__image {
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+</style>

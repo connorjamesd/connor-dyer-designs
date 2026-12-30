@@ -1,0 +1,79 @@
+---
+// The homepage work grid — a 12-column layout where each card's
+// 'span' frontmatter field picks a named slot (wide-left, narrow-right,
+// centred…). Renders one group at a time ('top' sits above the about
+// section, 'bottom' below it) so the about section can interrupt the
+// grid like in the design.
+import { getCollection } from 'astro:content';
+import WorkCard from './WorkCard.astro';
+
+interface Props {
+  group: 'top' | 'bottom';
+}
+
+const { group } = Astro.props;
+
+const entries = (
+  await getCollection(
+    'work',
+    ({ data }) => !data.draft && data.group === group
+  )
+).sort((a, b) => a.data.order - b.data.order);
+---
+
+<section
+  class="work-grid"
+  id={group === 'top' ? 'work' : undefined}
+  aria-label={group === 'top' ? 'Selected work' : 'More work'}
+>
+  <div class="work-grid__inner container">
+    {
+      group === 'top' && (
+        <h2 class="visually-hidden">Selected work</h2>
+      )
+    }
+    {entries.map((entry) => <WorkCard entry={entry} />)}
+  </div>
+</section>
+
+<style>
+  .work-grid__inner {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    column-gap: var(--space-l);
+    row-gap: 2rem; /* tighter stack on mobile */
+    padding-block: var(--space-xl);
+    align-items: start;
+  }
+
+  /* Cards default to full width; named spans only apply on
+     screens wide enough for the asymmetric layout */
+  .work-grid__inner :global(.work-card) {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 45rem) {
+    .work-grid__inner {
+      row-gap: var(--space-3xl);
+    }
+
+    .work-grid__inner :global(.work-card--left-lg) {
+      grid-column: 1 / span 7;
+    }
+    .work-grid__inner :global(.work-card--right-sm) {
+      grid-column: 9 / span 4;
+    }
+    .work-grid__inner :global(.work-card--center-lg) {
+      grid-column: 3 / span 8;
+    }
+    .work-grid__inner :global(.work-card--center-sm) {
+      grid-column: 4 / span 6;
+    }
+    .work-grid__inner :global(.work-card--left-sm) {
+      grid-column: 1 / span 4;
+    }
+    .work-grid__inner :global(.work-card--right-lg) {
+      grid-column: 6 / span 7;
+    }
+  }
+</style>

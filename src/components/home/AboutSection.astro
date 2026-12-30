@@ -1,0 +1,249 @@
+---
+// Homepage about section — sits inside the work grid flow (between the
+// 'top' and 'bottom' groups). Dotted rules top and bottom.
+// Left: short bio, "I help with" skills list, two buttons.
+// Right: a stack of polaroid-style photos, slightly rotated.
+// TODO(Connor): replace the bio placeholder, add more skills to the
+// list, swap profile photos for the ones you want, and add the CV link.
+import { Image } from 'astro:assets';
+import profile1 from '../../assets/home/profile-1.jpg';
+import profile2 from '../../assets/home/profile-2.jpg';
+import profile3 from '../../assets/home/profile-3.jpg';
+import maskPostcard from '../../assets/home/mask-postcard-portrait.png';
+import maskGrunge from '../../assets/home/mask-grunge-portrait.png';
+import profile4 from '../../assets/home/profile-4.jpg';
+import profile5 from '../../assets/home/profile-5.jpg';
+
+// Skills shown in the two-column "I help with" list —
+// TODO(Connor): placeholder entries, swap for your real skills
+const skills = [
+  'Creative Direction',
+  'Web design',
+  'Brand storytelling',
+  'UI/UX Design',
+  'Web animation',
+  'Design systems',
+];
+
+// The photo stack — 5 photos, position/rotation cycling every three
+// (back-left, back-right, front, back-left, back-right). Last entry
+// sits on top. Back photos are mostly hidden, so they're decorative.
+const layers = ['back-left', 'back-right', 'front'];
+const photos = [
+  { src: profile4, alt: '' },
+  { src: profile5, alt: '' },
+  { src: profile3, alt: '' },
+  { src: profile2, alt: '' },
+  { src: profile1, alt: 'Connor riding a horse holding a golden eagle' },
+].map((photo, index) => ({ ...photo, layer: layers[index % 3] }));
+---
+
+<section
+  class="about"
+  id="about"
+  aria-labelledby="about-heading"
+  style={`--maskPostcardUrl: url("${maskPostcard.src}"); --maskGrungeUrl: url("${maskGrunge.src}");`}
+>
+  <div class="about__inner container">
+    <div class="about__text">
+      <h2 class="visually-hidden" id="about-heading">About Connor</h2>
+      <p class="about__bio">
+        <!-- TODO(Connor): your short bio goes here -->
+        Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
+        eiusmod tempor incididunt ut <strong>labore et dolore</strong> magna
+        aliqua. Ut enim ad minim veniam, quis nostrud exercitation <strong>liamco
+        laboris nisi ut aliquip ex ea commodo consequat.</strong>
+      </p>
+
+      <p class="about__label label">I help with</p>
+      <ul class="about__skills" role="list">
+        {skills.map((skill) => <li class="about__skill">{skill}</li>)}
+      </ul>
+
+      <div class="about__actions">
+        <a class="about__button about__button--primary" href="mailto:hello@connorjamesd.com">
+          Get in touch
+        </a>
+        <!-- TODO(Connor): swap '#' for the CV PDF link -->
+        <a class="about__button about__button--outline" href="#">My CV</a>
+      </div>
+    </div>
+
+    <div class="about__photos" aria-label="Photos of Connor">
+      {
+        photos.map((photo) => (
+          <div class={`photo photo--${photo.layer}`}>
+            {/* .photo carries the drop-shadow (follows the masked
+                silhouette); .photo__card holds the postcard mask */}
+            <div class="photo__card">
+              <Image
+                class="photo__img"
+                src={photo.src}
+                alt={photo.alt}
+                widths={[480, 768, 1024]}
+                sizes="(width >= 50rem) 30vw, 70vw"
+              />
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  /* The two mask URLs are set as CSS vars on the <section> above
+     (processed asset paths can't be referenced in <style> directly) */
+  .about__inner {
+    display: grid;
+    grid-template-columns: 6fr 5fr;
+    gap: var(--space-3xl);
+    align-items: center;
+    padding-block: var(--space-3xl);
+    border-block: 2px dotted var(--c-line);
+  }
+
+  .about__bio {
+    max-width: 36ch;
+    font-size: var(--fs-lede);
+    line-height: var(--lh-snug);
+    color: var(--c-ink-soft);
+  }
+
+  .about__bio strong {
+    font-weight: var(--fw-bold);
+    color: var(--c-ink);
+  }
+
+  .about__label {
+    margin-block-start: var(--space-l);
+    color: var(--c-ink-soft);
+  }
+
+  /* Skills list — same width as the bio above it, two even columns.
+     font-size is set on the container so its 36ch measures the same
+     pixel width as the bio's (ch is relative to the element's font) */
+  .about__skills {
+    margin-block-start: var(--space-s);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2xs) var(--space-l);
+    max-width: 36ch;
+    font-size: var(--fs-lede);
+  }
+
+  .about__skill {
+    font-size: var(--fs-lede);
+    font-weight: var(--fw-bold);
+    line-height: var(--lh-snug);
+  }
+
+  .about__actions {
+    margin-block-start: var(--space-l);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+  }
+
+  .about__button {
+    padding: var(--space-xs) var(--space-m);
+    border-radius: var(--radius);
+    font-size: 1.25rem;
+    font-weight: var(--fw-black);
+    text-decoration: none;
+  }
+
+  /* Filled teal with cream text, matching the reference */
+  .about__button--primary {
+    background: var(--c-accent-deep);
+    color: var(--c-ink);
+  }
+
+  .about__button--outline {
+    border: 1px solid var(--c-ink);
+    color: var(--c-ink);
+  }
+
+  /* ---- Photo stack ---- */
+  /* Fixed 4:5 frame; every card is absolutely stacked inside it
+     (DOM order = stack order, so the last photo sits on top) */
+  .about__photos {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    /* ~90% of its grid column, pinned right, and always kept
+       2rem off the container's right edge so the rotated back
+       photos never spill off-screen on smaller desktops */
+    width: 90%;
+    justify-self: end;
+    margin-inline-end: 2rem;
+  }
+
+  /* Outer frame — positions, rotates and drops a shadow.
+     drop-shadow is used instead of box-shadow so the shadow
+     traces the mask's torn silhouette rather than a hard box */
+  .photo {
+    position: absolute;
+    inset: 0;
+    filter: drop-shadow(0 8px 24px rgb(0 0 0 / 0.35));
+  }
+
+  /* The white card, clipped to the retro postcard silhouette */
+  .photo__card {
+    width: 100%;
+    height: 100%;
+    background: #fff;
+    padding: var(--space-2xs);
+    -webkit-mask-image: var(--maskPostcardUrl);
+    mask-image: var(--maskPostcardUrl);
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
+
+  /* The photo itself, distressed with the grunge mask */
+  .photo__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    -webkit-mask-image: var(--maskGrungeUrl);
+    mask-image: var(--maskGrungeUrl);
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
+
+  .photo--back-left {
+    rotate: -5deg;
+    translate: -4% 2%;
+  }
+
+  .photo--back-right {
+    rotate: 5deg;
+    translate: 4% 2%;
+  }
+
+  /* .photo--front needs no transform — straight on top */
+
+
+  /* Small screens: text first, photo stack below, centred */
+  @media (width < 50rem) {
+    .about__inner {
+      grid-template-columns: 1fr;
+      gap: var(--space-2xl);
+      padding-block: var(--space-2xl);
+    }
+
+    .about__photos {
+      max-width: 26rem;
+      margin-inline: auto;
+      /* extra room so the rotated back photos don't clip */
+      padding: var(--space-s);
+    }
+  }
+</style>

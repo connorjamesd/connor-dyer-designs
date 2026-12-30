@@ -44,6 +44,7 @@
   --container:       1600px;  /* wide content column */
   --container-prose: 62ch;    /* narrow reading column inside case studies */
   --gutter:          clamp(1.25rem, 4vw, 3rem);
+  --radius:          8px;     /* corner radius on image frames + buttons */
 }
 
 /* ============================================================

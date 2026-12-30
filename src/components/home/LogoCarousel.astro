@@ -54,6 +54,48 @@ const logos = [
   </ul>
 </div>
 
+<script>
+  // Smooth slow-down on hover/focus.
+  //
+  // WHY JS: CSS animations can only pause instantly
+  // (animation-play-state) or teleport (changing animation-duration
+  // mid-flight rescales progress). The Web Animations API exposes
+  // `playbackRate`, which changes speed while preserving position —
+  // we glide it toward 0 on hover and back to 1 on leave.
+  //
+  // No dependencies; ~25 lines; runs once per page. Skipped entirely
+  // under prefers-reduced-motion (the CSS above already renders a
+  // static row there anyway).
+  const carousel = document.querySelector('.logo-carousel');
+
+  if (carousel && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const animations = [
+      ...carousel.querySelectorAll('.logo-carousel__item'),
+    ].flatMap((item) => item.getAnimations());
+
+    let speed = 1;
+    let target = 1;
+
+    const slow = () => (target = 0);
+    const resume = () => (target = 1);
+    carousel.addEventListener('mouseenter', slow);
+    carousel.addEventListener('mouseleave', resume);
+    carousel.addEventListener('focusin', slow);
+    carousel.addEventListener('focusout', resume);
+
+    const tick = () => {
+      // Ease toward the target speed each frame
+      speed += (target - speed) * 0.03;
+      if (Math.abs(speed - target) < 0.001) speed = target;
+      animations.forEach((animation) => {
+        animation.playbackRate = speed;
+      });
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+</script>
+
 <style>
   .logo-carousel {
     /* Size of each logo "slot" — the slot width also controls the gap
@@ -102,11 +144,9 @@ const logos = [
     object-fit: contain;
   }
 
-  /* Pause the conveyor on hover or keyboard focus */
-  .logo-carousel:hover .logo-carousel__item,
-  .logo-carousel:focus-visible .logo-carousel__item {
-    animation-play-state: paused;
-  }
+  /* Hover/focus slowing is handled by the small script at the
+     bottom of this file (playbackRate easing — CSS can't do a
+     gradual slow-down without teleporting the logos) */
 
   @keyframes logo-slide {
     from {
@@ -114,6 +154,16 @@ const logos = [
     }
     to {
       left: calc(var(--width) * -1);
+    }
+  }
+
+  /* Small screens: bigger logo slots and less padding
+     so the row has more presence */
+  @media (width < 45rem) {
+    .logo-carousel {
+      --width: 12rem;
+      --height: 6rem;
+      padding-block: var(--space-s) var(--space-l);
     }
   }
 
