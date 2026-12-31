@@ -25,17 +25,16 @@ const skills = [
   'Design systems',
 ];
 
-// The photo stack — 5 photos, position/rotation cycling every three
-// (back-left, back-right, front, back-left, back-right). Last entry
-// sits on top. Back photos are mostly hidden, so they're decorative.
-const layers = ['back-left', 'back-right', 'front'];
+// The photo stack — 5 photos; array index = starting slot
+// (0 = deepest, last = on top). Back photos are mostly hidden,
+// so they're decorative (alt="").
 const photos = [
   { src: profile4, alt: '' },
   { src: profile5, alt: '' },
   { src: profile3, alt: '' },
   { src: profile2, alt: '' },
   { src: profile1, alt: 'Connor riding a horse holding a golden eagle' },
-].map((photo, index) => ({ ...photo, layer: layers[index % 3] }));
+];
 ---
 
 <section
@@ -69,10 +68,18 @@ const photos = [
       </div>
     </div>
 
-    <div class="about__photos" aria-label="Photos of Connor">
+    {/* The whole stack acts as a button — click/Enter/Space sends
+        the top card to the back. Handled by the script below. */}
+    <div
+      class="about__photos"
+      role="button"
+      tabindex="0"
+      aria-label="Cycle through photos of Connor"
+      title="Cycle through photos"
+    >
       {
-        photos.map((photo) => (
-          <div class={`photo photo--${photo.layer}`}>
+        photos.map((photo, index) => (
+          <div class={`photo photo--slot-${index}`}>
             {/* .photo carries the drop-shadow (follows the masked
                 silhouette); .photo__card holds the postcard mask */}
             <div class="photo__card">
@@ -91,6 +98,59 @@ const photos = [
   </div>
 </section>
 
+<script>
+  // Photo-stack shuffle ("dive" version).
+  //
+  // Each .photo sits in a slot 0–4 (deepest → top), with the pose and
+  // z-index coming from its .photo--slot-N class. On click/Enter/Space
+  // the top card 'lifts' toward the viewer for a beat (photo--leaving),
+  // then the z-index swaps so it 'tucks' behind the pile and glides
+  // down to the rear pose. Every other card's slot bumps up one, so
+  // the next photo surfaces. Repeat clicks are ignored mid-flight.
+  //
+  // Small vanilla script (~30 lines), no dependencies.
+  const stack = document.querySelector('.about__photos');
+
+  if (stack) {
+    // order[slot] = the card element currently occupying that slot
+    const order = [...stack.querySelectorAll('.photo')];
+
+    // How long the card holds the lifted pose before tucking behind.
+    // Reduced-motion skips the lift entirely (instant reorder).
+    const LIFT_MS = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 220;
+    let busy = false;
+
+    const shuffle = () => {
+      if (busy) return;
+      const top = order.pop();
+      if (!top) return;
+      busy = true;
+
+      // 1) Lift — card pulls up toward the viewer, still on top
+      top.className = 'photo photo--leaving';
+
+      setTimeout(() => {
+        // 2) Tuck — z-order swaps so it dives behind, then its
+        // transition glides it from the lift down to the back pose
+        order.unshift(top);
+        order.forEach((card, slot) => {
+          card.className = `photo photo--slot-${slot}`;
+        });
+        busy = false;
+      }, LIFT_MS);
+    };
+
+    stack.addEventListener('click', shuffle);
+    stack.addEventListener('keydown', (event) => {
+      const key = (event as KeyboardEvent).key;
+      if (key === 'Enter' || key === ' ') {
+        event.preventDefault(); // stop Space scrolling the page
+        shuffle();
+      }
+    });
+  }
+</script>
+
 <style>
   /* The two mask URLs are set as CSS vars on the <section> above
      (processed asset paths can't be referenced in <style> directly) */
@@ -99,8 +159,8 @@ const photos = [
     grid-template-columns: 6fr 5fr;
     gap: var(--space-3xl);
     align-items: center;
-    padding-block: var(--space-3xl);
-    border-block: 2px dotted var(--c-line);
+    padding-block: var(--space-2xl);
+    border-block: 4px dotted var(--c-ink-soft);
   }
 
   .about__bio {
@@ -170,6 +230,7 @@ const photos = [
   .about__photos {
     position: relative;
     aspect-ratio: 4 / 5;
+    cursor: pointer;
     /* ~90% of its grid column, pinned right, and always kept
        2rem off the container's right edge so the rotated back
        photos never spill off-screen on smaller desktops */
@@ -180,11 +241,45 @@ const photos = [
 
   /* Outer frame — positions, rotates and drops a shadow.
      drop-shadow is used instead of box-shadow so the shadow
-     traces the mask's torn silhouette rather than a hard box */
+     traces the mask's torn silhouette rather than a hard box.
+     rotate/translate/scale transition so cards glide between
+     poses (z-index still swaps instantly during the 'tuck') */
   .photo {
     position: absolute;
     inset: 0;
     filter: drop-shadow(0 8px 24px rgb(0 0 0 / 0.35));
+    transition:
+      rotate 0.5s ease,
+      translate 0.5s ease,
+      scale 0.5s ease;
+  }
+
+  /* Slot poses — 0 is deepest, 4 sits straight on top.
+     Cards fan further out the deeper they sit */
+  .photo--slot-0 { rotate: -6deg;   translate: -5% 3%;   z-index: 0; }
+  .photo--slot-1 { rotate: 6deg;    translate: 5% 2.5%;  z-index: 1; }
+  .photo--slot-2 { rotate: -3.5deg; translate: -3% 1.5%; z-index: 2; }
+  .photo--slot-3 { rotate: 3.5deg;  translate: 3% 1%;    z-index: 3; }
+  .photo--slot-4 { rotate: 0deg;    translate: 0 0;      z-index: 4; }
+
+  /* Lift pose — held briefly while the clicked card is 'leaving',
+     before the z-swap tucks it behind the pile */
+  .photo--leaving {
+    rotate: -7deg;
+    translate: -10% -16%;
+    scale: 1.06;
+    z-index: 5;
+  }
+
+  /* Hover/focus fan — signals the stack is clickable. Each slot's
+     pose is nudged a little further out (same direction, slightly
+     exaggerated), and the top card lifts a touch */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .about__photos:is(:hover, :focus-visible) .photo--slot-0 { rotate: -8deg; translate: -7% 4%; }
+    .about__photos:is(:hover, :focus-visible) .photo--slot-1 { rotate: 8deg;  translate: 7% 3.5%; }
+    .about__photos:is(:hover, :focus-visible) .photo--slot-2 { rotate: -5deg; translate: -4.5% 2.5%; }
+    .about__photos:is(:hover, :focus-visible) .photo--slot-3 { rotate: 5deg;  translate: 4.5% 1.5%; }
+    .about__photos:is(:hover, :focus-visible) .photo--slot-4 { rotate: -1deg; translate: 0 -2%; }
   }
 
   /* The white card, clipped to the retro postcard silhouette */
@@ -218,18 +313,12 @@ const photos = [
     mask-repeat: no-repeat;
   }
 
-  .photo--back-left {
-    rotate: -5deg;
-    translate: -4% 2%;
+  /* Reduced motion: reorder still works, just without the glide */
+  @media (prefers-reduced-motion: reduce) {
+    .photo {
+      transition: none;
+    }
   }
-
-  .photo--back-right {
-    rotate: 5deg;
-    translate: 4% 2%;
-  }
-
-  /* .photo--front needs no transform — straight on top */
-
 
   /* Small screens: text first, photo stack below, centred */
   @media (width < 50rem) {

@@ -24,7 +24,11 @@ Phase 1 delivers the shared chrome (header/footer), the full homepage (hero → 
 - Footer eyebrow labels ("Reach out", "Stay in touch") removed.
 - All header/footer link underlines removed; link hover → `--c-accent`.
 - Hero accent "takes people places" → roman teal (no italic); title `max-width: 16ch` (two lines on desktop), full width on mobile.
-- Carousel: logo slots tightened (`clamp(9rem, 22vw, 14rem)`) + block padding top/bottom added.
+- Carousel: logo slots tightened (`clamp(9rem, 22vw, 14rem)`) + block padding top/bottom added; **approved JS module** eases `playbackRate` to 0 for a soft hover stop (CSS can't decelerate keyframes).
+- WorkCard hover redesigned (reference `Screenshots/home--work-blocks--hover.png`): teal gradient veil revealed by a feathered upward-sweeping `mask-position` animation + opacity bloom; grain via inline SVG turbulence; blurred `--c-accent-deep` quarter-circle bottom-right; "View Case study →" CTA fades in late. Image zoom removed; mobile crop is 4:3 (was 1:1).
+- About stack made interactive: **approved JS module** runs a "lift-and-tuck" shuffle (top card lifts ~220ms then tucks to the back, others glide up one slot); hover/`:focus-visible` fans the cards; keyboard (Enter/Space) + reduced-motion supported.
+- Work-grid `padding-block` → `--space-3xl` (more air around the about dotted rules).
+- About dotted rules → 4px `--c-ink-soft`, block padding → `--space-2xl`.
 
 ## Folder structure
 
@@ -132,9 +136,9 @@ Plus: modern reset, base element styling, `.container`/`.container--prose`, `.vi
 1. **Foundation** — `global.css`, `BaseLayout`, `SiteHeader`, `SiteFooter`; home renders chrome on navy. ✅
 2. **Home hero** — `HomeHero` (h1 + intro paragraph, two-col → stacked). ✅
 3. **Logo carousel** — `LogoCarousel` (pure CSS marquee; pauses on hover/focus; static wrapped row under `prefers-reduced-motion`). ✅
-4. **Collection + work grid (top group)** — `content.config.ts`, 6 stub `.mdx`, `WorkCard`, asymmetric grid above about.
-5. **About section** — `AboutSection` (dotted rules, tag list, buttons, photo stack — 3 of the 5 profile photos, swappable).
-6. **Work grid (bottom group)** — remaining cards, responsive stacking.
+4. **Collection + work grid (top group)** — `content.config.ts`, 6 stub `.mdx`, `WorkCard`, asymmetric grid above about. ✅
+5. **About section** — `AboutSection` (dotted rules, tag list, buttons, interactive 5-photo postcard stack). ✅
+6. **Work grid (bottom group)** — remaining cards, responsive stacking. ✅
 7. **Case study shell** — `/work/[slug].astro`: `CaseStudyHeader` (year/title/meta table) + full-bleed hero image.
 8. **MDX blocks** — install `@astrojs/mdx`; `Lede`, `ImageBlock`, `Gallery` + prose styles.
 9. **HorizontalGallery** — sticky scroll-driven pan + `@supports`/`prefers-reduced-motion` fallbacks.

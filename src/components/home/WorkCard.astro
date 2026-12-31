@@ -26,6 +26,25 @@ const { title, subtitle, cover, coverAlt, span } = entry.data;
       widths={[480, 768, 1024, 1600, 2400]}
       sizes="(width >= 45rem) 60vw, 100vw"
     />
+    <!-- Teal veil that rises over the image on hover — decorative,
+         so hidden from screen readers -->
+    <div class="work-card__veil" aria-hidden="true">
+      <span class="work-card__cta">
+        View Case study
+        <svg
+          width="35"
+          height="21"
+          viewBox="0 0 35 21"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M23.375 0.287273C25.5 7.37061 31.875 10.2039 31.875 10.2039C31.875 10.2039 25.5 13.0373 23.375 20.1206M31.875 10.2039L8.66942e-07 10.2039"
+            stroke="currentColor"
+            stroke-width="2"></path>
+        </svg>
+      </span>
+    </div>
   </div>
   <figcaption class="work-card__caption">
     <a class="work-card__title" href={`/work/${entry.id}/`}>{title}</a>
@@ -38,9 +57,10 @@ const { title, subtitle, cover, coverAlt, span } = entry.data;
     position: relative; /* anchors the stretched link below */
   }
 
-  /* The fixed window the image sits in — clips the hover scale
-     and holds the corner radius so it never changes shape */
+  /* The fixed window the image sits in — clips the veil as it
+     rises and holds the corner radius so it never changes shape */
   .work-card__frame {
+    position: relative;
     border-radius: var(--radius);
     overflow: hidden;
   }
@@ -48,12 +68,93 @@ const { title, subtitle, cover, coverAlt, span } = entry.data;
   .work-card__image {
     width: 100%;
     height: auto;
-    transition: transform 0.3s ease;
   }
 
-  /* Card hover: image grows inside its frame, text stays put */
-  .work-card:hover .work-card__image {
-    transform: scale(1.05);
+  /* The hover veil — a teal gradient permanently covering the
+     frame but hidden by a tall feathered mask. The mask (3× the
+     frame height, opaque at the bottom, fading out toward the
+     top) is parked below the card; on hover its position sweeps
+     upward, so the gradient washes in from the bottom with a
+     soft leading edge — no hard line ever crosses the image.
+     to top = teal at the bottom, pale mint at the top */
+  .work-card__veil {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      var(--c-accent) 0%,
+      rgb(207 255 253 / 0.7) 100%
+    );
+    overflow: hidden;
+    /* slight overall fade alongside the mask sweep, so the wash
+       'breathes in' rather than appearing mechanically */
+    opacity: 0;
+    -webkit-mask-image: linear-gradient(to top, #000 35%, transparent 80%);
+    mask-image: linear-gradient(to top, #000 35%, transparent 80%);
+    -webkit-mask-size: 100% 300%;
+    mask-size: 100% 300%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: 0 -50%;
+    mask-position: 0 -50%;
+    transition:
+      opacity 1.2s ease,
+      mask-position 1.2s cubic-bezier(0.22, 0.61, 0.36, 1),
+      -webkit-mask-position 1.2s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .work-card:is(:hover, :focus-within) .work-card__veil {
+    opacity: 1;
+    -webkit-mask-position: 0 100%;
+    mask-position: 0 100%;
+  }
+
+  /* Blurred quarter circle glowing in the bottom-right corner
+     (a full circle pushed mostly outside the veil's overflow) */
+  .work-card__veil::before {
+    content: '';
+    position: absolute;
+    right: -30%;
+    bottom: -30%;
+    width: 90%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--c-accent-deep);
+    opacity: 0.7;
+    filter: blur(4rem);
+  }
+
+  /* Film grain over the gradient — an inline SVG turbulence
+     texture so no asset file is needed */
+  .work-card__veil::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.3;
+    mix-blend-mode: overlay;
+  }
+
+  /* 'View Case study →' — bottom-right of the veil, heading
+     size, regular weight. Hidden until the veil is well up,
+     then a slow fade. No delay on mouse-out so it clears fast */
+  .work-card__cta {
+    position: absolute;
+    right: var(--space-m);
+    bottom: var(--space-m);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    font-size: var(--fs-h2);
+    font-weight: var(--fw-reg);
+    color: var(--c-ink);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  .work-card:is(:hover, :focus-within) .work-card__cta {
+    opacity: 1;
+    transition-delay: 0.5s; /* ~75% through the veil's reveal */
   }
 
   .work-card__caption {
@@ -92,10 +193,12 @@ const { title, subtitle, cover, coverAlt, span } = entry.data;
     color: var(--c-ink-soft);
   }
 
-  /* No zoom for people who prefer reduced motion */
+  /* Reduced motion: the veil appears instantly instead of
+     rising, and the CTA doesn't stagger */
   @media (prefers-reduced-motion: reduce) {
-    .work-card:hover .work-card__image {
-      transform: none;
+    .work-card__veil,
+    .work-card__cta {
+      transition: none;
     }
   }
 
